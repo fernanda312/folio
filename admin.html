@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="pt"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin — FÓLIO</title>
+<link href="https://fonts.googleapis.com/css2?family=Italiana&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Jost,sans-serif;background:#000;color:#fff;padding:22px 18px 80px}
+h1,h2{font-family:Italiana,serif;font-weight:400}h1{letter-spacing:.3em;font-size:28px}h2{font-size:24px;margin-bottom:14px}
+.sub{color:#c9c9c9;margin:6px 0 22px}
+.card{background:#fff;color:#111;border-radius:20px;padding:20px;margin-bottom:18px}
+label{display:block;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#777;margin:14px 0 5px}
+input,textarea,select{width:100%;border:1.5px solid #ddd;border-radius:12px;padding:12px 14px;font:inherit;background:#fff}
+textarea{min-height:70px}
+.btn{background:#000;color:#fff;border:0;padding:14px 22px;border-radius:999px;font-weight:800;cursor:pointer}
+.btn.dark{background:#000}.btn.ghost{background:#eee;color:#111}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.item{border:1px solid #eee;border-radius:16px;padding:14px;margin-top:12px}
+.item img{width:74px;height:74px;object-fit:contain;background:#000;border-radius:12px}
+.thumbrow{display:flex;gap:12px;align-items:center}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:#fff;color:#000;font-weight:800;padding:13px 22px;border-radius:999px;opacity:0;transition:.3s;z-index:9}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+a{color:#fff}
+
+body{background:linear-gradient(180deg,#b85c38,#2a1008 40%,#000)}
+.card{background:linear-gradient(165deg,rgba(184,92,56,.45),#2a1008 60%,#000);color:#fff;border-radius:44px 16px 44px 16px;box-shadow:0 20px 40px rgba(0,0,0,.5)}
+label{color:var(--sky,#e08a5f)}input,textarea,select{background:rgba(255,255,255,.12);color:#fff;border:0;border-radius:999px 999px 999px 12px}
+select option{color:#111}.btn{background:linear-gradient(135deg,#e08a5f,#5a2413 55%,#000);color:#fff;border:0;border-radius:999px 999px 999px 10px}
+.btn.ghost{background:rgba(143,216,255,.2);color:#fff}.item{border:0;background:rgba(255,255,255,.07);border-radius:28px 12px 28px 12px}
+.toast{background:linear-gradient(135deg,#b85c38,#000);color:#fff}
+
+/* v9 — preto absoluto dominante; terracota só acento pequeno */
+body{background:#000!important}
+.card{background:#0a0a0a!important;color:#fff!important;border:1px solid rgba(255,255,255,.14);box-shadow:none!important}
+label{color:#c9c9c9!important}
+input,textarea,select{background:rgba(255,255,255,.08)!important;color:#fff!important;border:1px solid rgba(255,255,255,.18)!important}
+.btn{background:#000!important;color:#fff!important;border:1px solid rgba(255,255,255,.55)!important}
+.btn.ghost{background:transparent!important;color:#fff!important}
+.item{background:rgba(255,255,255,.05)!important;border:1px solid rgba(255,255,255,.1)!important}
+.toast{background:#fff!important;color:#000!important}
+h1{border-bottom:2px solid #c96f4a;padding-bottom:10px}
+</style></head>
+<body>
+<h1 id="brand">FÓLIO</h1><p class="sub">Admin da livraria · <a href="index.html">Ver o site</a></p>
+
+<div class="card"><h2>Marca e hero</h2>
+ <label>Nome</label><input id="bName">
+ <label>Subtítulo</label><input id="bTag">
+ <label>Logo (ficheiro, aparece no rodapé)</label><input type="file" accept="image/*" onchange="fileTo(this,v=>{D.brand.logo=v;toast('Logo carregado — guarda no fim')})">
+ <label>Vídeo do hero (ficheiro)</label><input type="file" accept="video/*" onchange="fileTo(this,v=>D.hero.video=v)">
+ <label>Imagem do hero (ficheiro)</label><input type="file" accept="image/*" onchange="fileTo(this,v=>{D.hero.poster=v;D.hero.images=[v]})">
+ <label>Imagem do menu (ficheiro)</label><input type="file" accept="image/*" onchange="fileTo(this,v=>D.menuImg=v)">
+</div>
+
+<div class="card"><h2>Secções</h2>
+ <label>Mais vendidos</label><input id="sBest">
+ <label>Nota dos mais vendidos</label><input id="sBestNote">
+ <label>Estantes</label><input id="sCat">
+ <label>Catálogo</label><input id="sShop">
+ <label>A casa</label><input id="sSpace">
+ <label>Texto da casa</label><textarea id="sSpaceText"></textarea>
+ <label>Encontros</label><input id="sEvents">
+ <label>Contacto</label><input id="sContact">
+ <label>Vídeo da casa (ficheiro)</label><input type="file" accept="video/*" onchange="fileTo(this,v=>D.spaceVideo=v)">
+ <label>Capa do vídeo da casa (ficheiro)</label><input type="file" accept="image/*" onchange="fileTo(this,v=>D.spacePoster=v)">
+</div>
+
+<div class="card"><h2>Livros</h2><div id="books"></div>
+ <div class="row"><button class="btn dark" onclick="addBook()">+ Novo livro</button></div>
+</div>
+
+<div class="card"><h2>Estantes</h2><div id="cats"></div></div>
+<div class="card"><h2>Encontros</h2><div id="events"></div>
+ <div class="row"><button class="btn dark" onclick="addEvent()">+ Novo encontro</button></div>
+</div>
+
+<div class="card"><h2>Preços e entrega</h2>
+ <label>Desconto de sócio (%)</label><input id="discount" type="number">
+ <label>Taxa de entrega (MT)</label><input id="fee" type="number">
+ <label>Entrega grátis acima de (MT)</label><input id="freeAbove" type="number">
+ <label>Nota de entrega</label><input id="delNote">
+</div>
+
+<div class="card"><h2>Contactos</h2>
+ <label>WhatsApp (só números)</label><input id="cWhats">
+ <label>Telefone</label><input id="cPhone">
+ <label>Email</label><input id="cEmail">
+ <label>Morada</label><input id="cAddress">
+ <label>Horário</label><input id="cHours">
+</div>
+
+<div class="card"><h2>Encomendas</h2><div id="orders"></div></div>
+<div class="card"><h2>Clientes</h2><div id="clients"></div></div>
+<div class="card"><h2>Chat</h2><div id="chat"></div>
+ <label>Responder como loja</label><input id="chatReply" placeholder="Escreve a resposta…">
+ <div class="row"><button class="btn dark" onclick="replyChat()">Enviar resposta</button></div>
+</div>
+
+<button class="btn" style="width:100%;padding:18px" onclick="saveAll()">Guardar tudo</button>
+<button class="btn ghost" style="width:100%;padding:14px;margin-top:12px" onclick="adminSair()">Sair do admin</button>
+<div class="toast" id="toast"></div>
+
+<script src="a1.js"></script><script src="a2.js"></script><script src="a3.js"></script><script src="a4.js"></script><script src="a5.js"></script><script src="a6.js"></script><script src="a7.js"></script><script src="a8.js"></script><script src="a9.js"></script><script src="a10.js"></script><script src="a11.js"></script><script src="a12.js"></script><script src="a13.js"></script><script src="a14.js"></script><script src="data.js"></script>
+<script>
+let D=folioLoad();const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),2200)}
+function fileTo(input,cb){const f=input.files[0];if(!f)return;
+ if(f.type.startsWith('image/')){const img=new Image();img.onload=()=>{const c=document.createElement('canvas');
+  const s=Math.min(1,1200/Math.max(img.width,img.height));c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.82));toast('Imagem carregada — guarda no fim')};
+  img.src=URL.createObjectURL(f);return}
+ const r=new FileReader();r.onload=()=>{cb(r.result);toast('Ficheiro carregado — guarda no fim')};r.readAsDataURL(f)}
+function filesTo(input,cb){const fs=[...input.files];if(!fs.length)return;let out=[],n=0;fs.forEach((f,i)=>{const r=new FileReader();r.onload=()=>{out[i]=r.result;if(++n===fs.length){cb(out);toast('Imagens carregadas — guarda no fim')}};r.readAsDataURL(f)})}
+function render(){
+ $('brand').textContent=D.brand.name;
+ $('bName').value=D.brand.name;$('bTag').value=D.brand.tag;
+ $('sBest').value=D.sections.bestTitle;$('sBestNote').value=D.sections.bestNote;
+ $('sCat').value=D.sections.catTitle;$('sShop').value=D.sections.shopTitle;
+ $('sSpace').value=D.sections.spaceTitle;$('sSpaceText').value=D.sections.spaceText;
+ $('sEvents').value=D.sections.eventsTitle;$('sContact').value=D.sections.contactTitle;
+ $('discount').value=D.memberDiscount;$('fee').value=D.delivery.fee;
+ $('freeAbove').value=D.delivery.freeAbove;$('delNote').value=D.delivery.note;
+ $('cWhats').value=D.contact.whats;$('cPhone').value=D.contact.phone;
+ $('cEmail').value=D.contact.email;$('cAddress').value=D.contact.address;$('cHours').value=D.contact.hours;
+ $('books').innerHTML=D.books.map((b,i)=>`<div class="item">
+   <div class="thumbrow"><img src="${esc(b.img)}" alt=""><b>${esc(b.title)}</b></div>
+   <label>Título</label><input value="${esc(b.title)}" onchange="D.books[${i}].title=this.value">
+   <label>Autor</label><input value="${esc(b.author)}" onchange="D.books[${i}].author=this.value">
+   <label>Estante</label><select onchange="D.books[${i}].cat=this.value">${D.categories.map(c=>`<option value="${c.id}" ${b.cat===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select>
+   <label>Preço (MT)</label><input type="number" value="${b.price}" onchange="D.books[${i}].price=+this.value">
+   <label>Stock</label><input type="number" value="${b.stock}" onchange="D.books[${i}].stock=+this.value">
+   <label>Selo (ex.: Novo, Nº 1)</label><input value="${esc(b.badge||'')}" onchange="D.books[${i}].badge=this.value">
+   <label>Descrição</label><textarea onchange="D.books[${i}].desc=this.value">${esc(b.desc)}</textarea>
+   <label>Capa (ficheiro)</label><input type="file" accept="image/*" onchange="fileTo(this,v=>{D.books[${i}].img=v;render()})">
+   <div class="row"><button class="btn ghost" onclick="D.books.splice(${i},1);render()">Apagar livro</button></div></div>`).join('');
+ $('cats').innerHTML=D.categories.map((c,i)=>`<div class="item"><div class="thumbrow"><img src="${esc(c.img)}" alt=""><b>${esc(c.name)}</b></div>
+   <label>Nome</label><input value="${esc(c.name)}" onchange="D.categories[${i}].name=this.value">
+   <label>Imagem (ficheiro)</label><input type="file" accept="image/*" onchange="fileTo(this,v=>{D.categories[${i}].img=v;render()})"></div>`).join('');
+ $('events').innerHTML=D.events.map((e,i)=>`<div class="item"><div class="thumbrow"><img src="${esc(e.img)}" alt=""><b>${esc(e.title)}</b></div>
+   <label>Título</label><input value="${esc(e.title)}" onchange="D.events[${i}].title=this.value">
+   <label>Quando</label><input value="${esc(e.when)}" onchange="D.events[${i}].when=this.value">
+   <label>Texto</label><input value="${esc(e.text)}" onchange="D.events[${i}].text=this.value">
+   <label>Imagem (ficheiro)</label><input type="file" accept="image/*" onchange="fileTo(this,v=>{D.events[${i}].img=v;render()})">
+   <div class="row"><button class="btn ghost" onclick="D.events.splice(${i},1);render()">Apagar encontro</button></div></div>`).join('');
+ $('orders').innerHTML=D.orders.length?D.orders.slice().reverse().map(o=>`<div class="item"><b>${esc(o.name)}</b> · ${esc(o.phone)}<br>
+   ${o.items.map(x=>esc(x.title)+' × '+x.qty).join(', ')}<br><b>${mt(o.total)}</b> · ${esc(o.at||'')}
+   <label>Estado</label><select onchange="setOrder(${o.id},this.value)">${['Nova','Confirmada','Entregue','Cancelada'].map(s=>`<option ${o.status===s?'selected':''}>${s}</option>`).join('')}</select></div>`).join(''):'<p>Sem encomendas ainda.</p>';
+ $('clients').innerHTML=D.clients.length?D.clients.map(c=>`<div class="item"><b>${esc(c.name)}</b> · ${esc(c.phone)}<br>${esc(c.address||'')}</div>`).join(''):'<p>Sem clientes ainda.</p>';
+ $('chat').innerHTML=D.chat.map(m=>`<div class="item"><b>${m.from==='eu'?'Cliente':'Loja'}:</b> ${esc(m.text)}</div>`).join('');
+}
+function setOrder(id,s){const o=D.orders.find(x=>x.id===id);if(o){o.status=s;folioSave(D);toast('Estado guardado')}}
+function addBook(){D.books.push({id:Date.now(),title:'Novo livro',author:'',cat:D.categories[0].id,price:1000,img:D.hero.poster,desc:'',stock:10,badge:'',spine:'#111'});render()}
+function addEvent(){D.events.push({title:'Novo encontro',when:'',img:D.hero.poster,text:''});render()}
+function replyChat(){const t=$('chatReply').value.trim();if(!t)return;D.chat.push({from:'loja',text:t,at:new Date().toLocaleString('pt-MZ')});folioSave(D);$('chatReply').value='';render();toast('Resposta enviada')}
+function saveAll(){
+ D.brand.name=$('bName').value;D.brand.tag=$('bTag').value;
+ D.sections.bestTitle=$('sBest').value;D.sections.bestNote=$('sBestNote').value;
+ D.sections.catTitle=$('sCat').value;D.sections.shopTitle=$('sShop').value;
+ D.sections.spaceTitle=$('sSpace').value;D.sections.spaceText=$('sSpaceText').value;
+ D.sections.eventsTitle=$('sEvents').value;D.sections.contactTitle=$('sContact').value;
+ D.memberDiscount=+$('discount').value;D.delivery.fee=+$('fee').value;
+ D.delivery.freeAbove=+$('freeAbove').value;D.delivery.note=$('delNote').value;
+ D.contact.whats=$('cWhats').value;D.contact.phone=$('cPhone').value;
+ D.contact.email=$('cEmail').value;D.contact.address=$('cAddress').value;D.contact.hours=$('cHours').value;
+ if(folioSave(D)){toast('Guardado');render()}else toast('Não coube no navegador — ficheiros grandes demais');
+}
+render();
+</script>
+
+<!-- login do admin: regra única dos 10 sites — senha inicial admin123, editável no admin -->
+<div id="loginGate" style="position:fixed;inset:0;z-index:99;background:#000000;color:#ffffff;display:flex;align-items:center;justify-content:center;padding:24px;font-family:inherit">
+ <form id="loginForm" style="width:100%;max-width:340px">
+  <p style="font-size:11px;letter-spacing:.3em;text-transform:uppercase;opacity:.7">FÓLIO — admin</p>
+  <h2 style="border:0;padding:0;margin:10px 0 6px;font-size:26px">Entrar</h2>
+  <p style="font-size:14px;line-height:1.6;opacity:.8">Senha inicial: admin123. Pode mudá-la dentro do admin.</p>
+  <label>Senha</label>
+  <input id="loginPass" type="password" autocomplete="current-password" required style="width:100%;padding:14px;font-size:16px;margin-top:6px;background:transparent;color:#ffffff;border:1px solid #ffffff">
+  <p id="loginErro" style="color:#c0392b;font-size:14px;min-height:20px;margin-top:10px"></p>
+  <button type="submit" style="width:100%;background:#ffffff;color:#000;border:1px solid #ffffff;padding:15px;font-size:12px;letter-spacing:.2em;text-transform:uppercase;cursor:pointer">Entrar</button>
+  <p style="margin-top:18px"><a href="index.html" style="font-size:13px;color:#ffffff">← ver o site</a></p>
+ </form>
+</div>
+<script>
+(function(){
+ const SK='folio_admin',gate=document.getElementById('loginGate');
+ window.adminSair=function(){sessionStorage.removeItem(SK);location.reload();};
+ // campo editável da senha, no fim do admin
+ const card=document.createElement('div');
+ card.innerHTML='<h2 style="font-size:22px;margin:28px 0 8px">Acesso ao admin</h2><label>Senha do admin</label><input id="novaSenhaAdmin" type="password" autocomplete="new-password" style="width:100%;padding:14px;font-size:16px;margin:6px 0"><button type="button" id="guardarSenhaAdmin" style="padding:13px 22px;cursor:pointer">Guardar senha</button> <button type="button" onclick="adminSair()" style="padding:13px 22px;cursor:pointer">Sair</button><p id="senhaAdminOk" style="font-size:14px;margin-top:8px"></p>';
+ document.body.appendChild(card);
+ document.getElementById('guardarSenhaAdmin').onclick=function(){
+  const v=document.getElementById('novaSenhaAdmin').value.trim();
+  if(v.length<4){document.getElementById('senhaAdminOk').textContent='Senha demasiado curta (mínimo 4).';return}
+  D.adminPass=v; folioSave(D);
+  document.getElementById('novaSenhaAdmin').value='';
+  document.getElementById('senhaAdminOk').textContent='Senha guardada. Use-a na próxima entrada.';};
+ if(sessionStorage.getItem(SK)==='1'){gate.remove();return}
+ document.body.style.overflow='hidden';
+ document.getElementById('loginForm').onsubmit=function(e){e.preventDefault();
+  if(document.getElementById('loginPass').value===((typeof D!=='undefined'&&D.adminPass)||'admin123')){sessionStorage.setItem(SK,'1');gate.remove();document.body.style.overflow='';}
+  else{document.getElementById('loginErro').textContent='Senha errada. Tente outra vez.';document.getElementById('loginPass').select();}};
+})();
+</script>
+</body></html>
