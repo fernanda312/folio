@@ -10,7 +10,7 @@ sections:{
  catTitle:'Estantes',shopTitle:'Catálogo',
  spaceTitle:'A casa',spaceText:'Estantes altas, luz quente e tempo para folhear sem pressa.',
  eventsTitle:'Encontros',contactTitle:'Fala connosco'},
-contact:{whats:'258840000000',phone:'+258 84 000 0000',email:'ola@folio.exemplo',address:'Av. Julius Nyerere, nº 000',hours:'Seg–Sáb · 08:30–20:00'},
+contact:{whats:'258840000000',phone:'+258 84 000 0000',email:'ola@folio.exemplo',address:'Av. Julius Nyerere, nº 000',city:'',hours:'Seg–Sáb · 08:30–20:00'},
 delivery:{fee:150,freeAbove:2500,note:'Entrega em 24–48h. Levantamento na loja sem custo.'},
 memberDiscount:10,
 categories:[
@@ -54,8 +54,7 @@ orders:[],clients:[],
 chat:[{from:'loja',text:'Olá! Bem-vindo à FÓLIO. Procuras algum título?',at:''}]
 };
 function folioLoad(){try{const r=localStorage.getItem(FOLIO_KEY);if(r){const d=JSON.parse(r);const base=JSON.parse(JSON.stringify(FOLIO_DEFAULT));const out=Object.assign(base,d);
- if(Array.isArray(out.books)){const ids=new Set(out.books.map(b=>b.id));FOLIO_DEFAULT.books.forEach(b=>{if(!ids.has(b.id))out.books.push(JSON.parse(JSON.stringify(b)))})}
- if(Array.isArray(out.categories)){const ids=new Set(out.categories.map(c=>c.id));FOLIO_DEFAULT.categories.forEach(c=>{if(!ids.has(c.id))out.categories.push(JSON.parse(JSON.stringify(c)))})}
+ /* apagar no admin é definitivo: livros/estantes apagados não voltam */
  (out.books||[]).forEach(b=>{if(!b.img){const o=FOLIO_DEFAULT.books.find(x=>x.id===b.id);if(o)b.img=o.img}});
  (out.categories||[]).forEach(x=>{if(!x.img){const o=FOLIO_DEFAULT.categories.find(y=>y.id===x.id);if(o)x.img=o.img}});
  (out.events||[]).forEach((x,i)=>{if(!x.img&&FOLIO_DEFAULT.events[i])x.img=FOLIO_DEFAULT.events[i].img});

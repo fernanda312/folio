@@ -69,7 +69,7 @@ h1{border-bottom:2px solid #c96f4a;padding-bottom:10px}
  <div class="row"><button class="btn dark" onclick="addBook()">+ Novo livro</button></div>
 </div>
 
-<div class="card"><h2>Estantes</h2><div id="cats"></div></div>
+<div class="card"><h2>Estantes</h2><div id="cats"></div><div class="row"><button class="btn dark" onclick="addCat()">+ Nova estante</button></div></div>
 <div class="card"><h2>Encontros</h2><div id="events"></div>
  <div class="row"><button class="btn dark" onclick="addEvent()">+ Novo encontro</button></div>
 </div>
@@ -86,6 +86,7 @@ h1{border-bottom:2px solid #c96f4a;padding-bottom:10px}
  <label>Telefone</label><input id="cPhone">
  <label>Email</label><input id="cEmail">
  <label>Morada</label><input id="cAddress">
+ <label>Cidade</label><input id="cCity">
  <label>Horário</label><input id="cHours">
 </div>
 
@@ -122,7 +123,7 @@ function render(){
  $('discount').value=D.memberDiscount;$('fee').value=D.delivery.fee;
  $('freeAbove').value=D.delivery.freeAbove;$('delNote').value=D.delivery.note;
  $('cWhats').value=D.contact.whats;$('cPhone').value=D.contact.phone;
- $('cEmail').value=D.contact.email;$('cAddress').value=D.contact.address;$('cHours').value=D.contact.hours;
+ $('cEmail').value=D.contact.email;$('cAddress').value=D.contact.address;$('cCity').value=D.contact.city||'';$('cHours').value=D.contact.hours;
  $('books').innerHTML=D.books.map((b,i)=>`<div class="item">
    <div class="thumbrow"><img src="${esc(b.img)}" alt=""><b>${esc(b.title)}</b></div>
    <label>Título</label><input value="${esc(b.title)}" onchange="D.books[${i}].title=this.value">
@@ -136,7 +137,8 @@ function render(){
    <div class="row"><button class="btn ghost" onclick="D.books.splice(${i},1);render()">Apagar livro</button></div></div>`).join('');
  $('cats').innerHTML=D.categories.map((c,i)=>`<div class="item"><div class="thumbrow"><img src="${esc(c.img)}" alt=""><b>${esc(c.name)}</b></div>
    <label>Nome</label><input value="${esc(c.name)}" onchange="D.categories[${i}].name=this.value">
-   <label>Imagem (ficheiro)</label><input type="file" accept="image/*" onchange="fileTo(this,v=>{D.categories[${i}].img=v;render()})"></div>`).join('');
+   <label>Imagem (ficheiro)</label><input type="file" accept="image/*" onchange="fileTo(this,v=>{D.categories[${i}].img=v;render()})">
+   <div class="row"><button class="btn ghost" onclick="delCat(${i})">Apagar estante</button></div></div>`).join('');
  $('events').innerHTML=D.events.map((e,i)=>`<div class="item"><div class="thumbrow"><img src="${esc(e.img)}" alt=""><b>${esc(e.title)}</b></div>
    <label>Título</label><input value="${esc(e.title)}" onchange="D.events[${i}].title=this.value">
    <label>Quando</label><input value="${esc(e.when)}" onchange="D.events[${i}].when=this.value">
@@ -146,11 +148,13 @@ function render(){
  $('orders').innerHTML=D.orders.length?D.orders.slice().reverse().map(o=>`<div class="item"><b>${esc(o.name)}</b> · ${esc(o.phone)}<br>
    ${o.items.map(x=>esc(x.title)+' × '+x.qty).join(', ')}<br><b>${mt(o.total)}</b> · ${esc(o.at||'')}
    <label>Estado</label><select onchange="setOrder(${o.id},this.value)">${['Nova','Confirmada','Entregue','Cancelada'].map(s=>`<option ${o.status===s?'selected':''}>${s}</option>`).join('')}</select></div>`).join(''):'<p>Sem encomendas ainda.</p>';
- $('clients').innerHTML=D.clients.length?D.clients.map(c=>`<div class="item"><b>${esc(c.name)}</b> · ${esc(c.phone)}<br>${esc(c.address||'')}</div>`).join(''):'<p>Sem clientes ainda.</p>';
+ $('clients').innerHTML=D.clients.length?D.clients.map((c,i)=>`<div class="item"><b>${esc(c.name)}</b> · ${esc(c.phone)}<br>${esc(c.address||'')}<div class="row"><button class="btn ghost" onclick="D.clients.splice(${i},1);folioSave(D);render()">Apagar cliente</button></div></div>`).join(''):'<p>Sem clientes ainda.</p>';
  $('chat').innerHTML=D.chat.map(m=>`<div class="item"><b>${m.from==='eu'?'Cliente':'Loja'}:</b> ${esc(m.text)}</div>`).join('');
 }
 function setOrder(id,s){const o=D.orders.find(x=>x.id===id);if(o){o.status=s;folioSave(D);toast('Estado guardado')}}
-function addBook(){D.books.push({id:Date.now(),title:'Novo livro',author:'',cat:D.categories[0].id,price:1000,img:D.hero.poster,desc:'',stock:10,badge:'',spine:'#111'});render()}
+function addCat(){D.categories.push({id:'cat'+Date.now(),name:'Nova estante',img:D.hero.poster});render()}
+function delCat(i){const c=D.categories.splice(i,1)[0];const fb=(D.categories[0]||{}).id||'';D.books.forEach(b=>{if(b.cat===c.id)b.cat=fb});render();toast('Estante apagada — guarda no fim')}
+function addBook(){D.books.push({id:Date.now(),title:'Novo livro',author:'',cat:(D.categories[0]||{}).id||'',price:1000,img:D.hero.poster,desc:'',stock:10,badge:'',spine:'#111'});render()}
 function addEvent(){D.events.push({title:'Novo encontro',when:'',img:D.hero.poster,text:''});render()}
 function replyChat(){const t=$('chatReply').value.trim();if(!t)return;D.chat.push({from:'loja',text:t,at:new Date().toLocaleString('pt-MZ')});folioSave(D);$('chatReply').value='';render();toast('Resposta enviada')}
 function saveAll(){
@@ -162,7 +166,7 @@ function saveAll(){
  D.memberDiscount=+$('discount').value;D.delivery.fee=+$('fee').value;
  D.delivery.freeAbove=+$('freeAbove').value;D.delivery.note=$('delNote').value;
  D.contact.whats=$('cWhats').value;D.contact.phone=$('cPhone').value;
- D.contact.email=$('cEmail').value;D.contact.address=$('cAddress').value;D.contact.hours=$('cHours').value;
+ D.contact.email=$('cEmail').value;D.contact.address=$('cAddress').value;D.contact.city=$('cCity').value;D.contact.hours=$('cHours').value;
  if(folioSave(D)){toast('Guardado');render()}else toast('Não coube no navegador — ficheiros grandes demais');
 }
 render();

@@ -483,6 +483,9 @@ section:before{-webkit-text-stroke:1px rgba(255,255,255,.11)!important}
 <script src="a1.js"></script><script src="a2.js"></script><script src="a3.js"></script><script src="a4.js"></script><script src="a5.js"></script><script src="a6.js"></script><script src="a7.js"></script><script src="a8.js"></script><script src="a9.js"></script><script src="a10.js"></script><script src="a11.js"></script><script src="a12.js"></script><script src="a13.js"></script><script src="a14.js"></script><script src="data.js"></script>
 <script>
 let D=folioLoad(),cart={},filter='todos',detailQty=1;
+try{cart=JSON.parse(localStorage.getItem('folio_cart')||'{}')||{}}catch(e){cart={}}
+Object.keys(cart).forEach(id=>{const b=D.books.find(x=>x.id==id);if(!b||b.stock<=0)delete cart[id];else cart[id]=Math.min(b.stock,Math.max(1,+cart[id]||1))});
+function saveCart(){try{localStorage.setItem('folio_cart',JSON.stringify(cart))}catch(e){}}
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const memberPrice=b=>Math.round(b.price*(100-(D.memberDiscount||0))/100);
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),2200)}
@@ -516,7 +519,7 @@ function render(){
  $('eventsTitle').textContent=D.sections.eventsTitle;
  $('events').innerHTML=D.events.map((e,i)=>`<article class="event e${i}" onclick="perguntarEncontro(${i})" title="Perguntar sobre este encontro"><div class="event-img"><img src="${esc(e.img)}" alt="${esc(e.title)}" loading="lazy"><span class="when">${esc(e.when)}</span></div><div class="body"><span class="event-num">0${i+1}</span><h3>${esc(e.title)}</h3><p>${esc(e.text)}</p></div></article>`).join('');
  $('contactTitle').textContent=D.sections.contactTitle;
- $('contactCard').innerHTML=`<p><b>Morada</b><br>${esc(D.contact.address)}</p><p><b>Horário</b><br>${esc(D.contact.hours)}</p><p><b>Telefone</b><br>${esc(D.contact.phone)}</p><p><b>Email</b><br>${esc(D.contact.email)}</p><p>${esc(D.delivery.note)}</p><a class="wa" target="_blank" href="https://wa.me/${esc(D.contact.whats)}?text=${encodeURIComponent('Olá '+D.brand.name+'! Quero saber mais sobre um livro.')}">Falar no WhatsApp</a>`;
+ $('contactCard').innerHTML=`<p><b>Morada</b><br>${esc(D.contact.address)}${D.contact.city?' · '+esc(D.contact.city):''}</p><p><b>Horário</b><br>${esc(D.contact.hours)}</p><p><b>Telefone</b><br>${esc(D.contact.phone)}</p><p><b>Email</b><br>${esc(D.contact.email)}</p><p>${esc(D.delivery.note)}</p><a class="wa" target="_blank" href="https://wa.me/${esc(D.contact.whats)}?text=${encodeURIComponent('Olá '+D.brand.name+'! Quero saber mais sobre um livro.')}">Falar no WhatsApp</a>`;
  updateCartCount();
  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in')}),{threshold:.08});
  document.querySelectorAll('.reveal').forEach(e=>io.observe(e));
@@ -529,21 +532,21 @@ function openDetail(id){const b=D.books.find(x=>x.id===id);if(!b)return;detailQt
  openSheet('detailSheet');}
 let detailId=null;
 function chgQty(d){const b=D.books.find(x=>x.id===detailId);const max=b?Math.max(1,b.stock):99;detailQty=Math.min(max,Math.max(1,detailQty+d));$('dq').textContent=detailQty}
-function addCart(id,q){const b=D.books.find(x=>x.id===id);const max=b?b.stock:99;cart[id]=Math.min(max,(cart[id]||0)+q);if(cart[id]<=0)delete cart[id];updateCartCount();toast('Adicionado ao cesto')}
+function addCart(id,q){const b=D.books.find(x=>x.id===id);const max=b?b.stock:99;cart[id]=Math.min(max,(cart[id]||0)+q);if(cart[id]<=0)delete cart[id];saveCart();updateCartCount();toast('Adicionado ao cesto')}
 function updateCartCount(){$('cartCount').textContent=Object.values(cart).reduce((a,b)=>a+b,0)}
 function cartItems(){return Object.entries(cart).map(([id,q])=>({b:D.books.find(x=>x.id==id),q})).filter(x=>x.b)}
 function openCart(){const items=cartItems(),sub=items.reduce((s,x)=>s+x.b.price*x.q,0);const fee=sub===0||sub>=(D.delivery.freeAbove||Infinity)?0:(D.delivery.fee||0);
  $('cartBox').innerHTML=`<button class="x" onclick="closeSheets()">✕</button><h3>O teu cesto</h3>`+(items.length?items.map(x=>`<div class="rowline"><span>${esc(x.b.title)} <button class="chip" onclick="mudaQtd(${x.b.id},-1)" aria-label="Menos">−</button> ${x.q} <button class="chip" onclick="mudaQtd(${x.b.id},1)" aria-label="Mais">+</button> <button class="chip" onclick="mudaQtd(${x.b.id},-9999)">remover</button></span><b>${mt(x.b.price*x.q)}</b></div>`).join('')+`<div class="rowline"><span>Entrega</span><b>${fee?mt(fee):'Grátis'}</b></div><div class="rowline"><span>Total</span><b>${mt(sub+fee)}</b></div><input class="field" id="ordName" placeholder="O teu nome"><input class="field" id="ordPhone" placeholder="Telefone / WhatsApp"><input class="field" id="ordAddr" placeholder="Morada de entrega"><button class="bigbtn" onclick="placeOrder(${sub+fee})">Encomendar</button>`:'<p style="margin:16px 0">O cesto está vazio.</p>');
  openSheet('cartSheet');}
-function mudaQtd(id,d){const b=D.books.find(x=>x.id===id);cart[id]=Math.min(b?b.stock:99,(cart[id]||0)+d);if(cart[id]<=0)delete cart[id];updateCartCount();openCart()}
+function mudaQtd(id,d){const b=D.books.find(x=>x.id===id);cart[id]=Math.min(b?b.stock:99,(cart[id]||0)+d);if(cart[id]<=0)delete cart[id];saveCart();updateCartCount();openCart()}
 function placeOrder(total){const name=$('ordName').value.trim(),phone=$('ordPhone').value.trim(),addr=$('ordAddr').value.trim();
  if(!name||!phone){toast('Escreve nome e telefone');return}
  D.orders.push({id:Date.now(),name,phone,address:addr,items:cartItems().map(x=>({title:x.b.title,qty:x.q,price:x.b.price})),total,status:'Nova',at:new Date().toLocaleString('pt-MZ')});
  if(!D.clients.some(c=>c.phone===phone))D.clients.push({name,phone,address:addr});
- folioSave(D);cart={};updateCartCount();closeSheets();toast('Encomenda recebida. Obrigado!');}
+ folioSave(D);cart={};saveCart();updateCartCount();closeSheets();toast('Encomenda recebida. Obrigado!');}
 function perguntarEncontro(i){const e=D.events[i];openSheet('chatSheet');renderChat();$('chatInput').value='Olá! Quero saber mais do encontro «'+e.title+'» ('+e.when+').';$('chatInput').focus()}
 function renderChat(){$('chatLog').innerHTML=D.chat.map(m=>`<div class="msg ${m.from==='eu'?'eu':''}">${esc(m.text)}</div>`).join('')}
-function sendChat(){const t=$('chatInput').value.trim();if(!t)return;D.chat.push({from:'eu',text:t,at:new Date().toLocaleString('pt-MZ')});folioSave(D);$('chatInput').value='';renderChat();toast('Mensagem enviada')}
+function sendChat(){const t=$('chatInput').value.trim();if(!t)return;D.chat.push({from:'eu',text:t,at:new Date().toLocaleString('pt-MZ')});folioSave(D);$('chatInput').value='';renderChat();toast('Mensagem enviada');setTimeout(()=>{D.chat.push({from:'loja',text:'Recebido! Respondemos já aqui. Para urgências, WhatsApp '+D.contact.phone+'.',at:new Date().toLocaleString('pt-MZ')});folioSave(D);renderChat()},900)}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeSheets();toggleMenu(false)}});
 addEventListener('scroll',()=>{document.querySelector('.chatbtn').classList.toggle('show',scrollY>innerHeight*.62)},{passive:true});
 render();
